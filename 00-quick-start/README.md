@@ -26,9 +26,30 @@ By the end of this chapter, you'll have:
 ---
 
 ## ✅ Prerequisites
+<a id="workshop-preflight"></a>
 
-- **GitHub Account** with Copilot access. [See subscription options](https://github.com/features/copilot/plans). Students/Teachers can access Copilot Pro for [free via GitHub Education](https://education.github.com/pack).
-- **Terminal basics**: Comfortable with commands like `cd` and `ls`
+Complete this checklist **before the workshop day**. Each check takes about a minute and saves setup time during the session.
+
+| # | You need | How to check | Used in |
+|:-:|---|---|---|
+| 1 | **GitHub account with Copilot access** | Open [github.com/settings/copilot](https://github.com/settings/copilot) and confirm you have a plan (see below) | All chapters |
+| 2 | **GitHub Copilot CLI 1.0.116 or later** (stable release) | After [installation](#installation), run `copilot --version` | All chapters |
+| 3 | **Git** | Run `git --version` | Cloning the course |
+| 4 | **Python 3.10 or later** with **pytest** | Run `python --version` and `python -m pytest --version` (use `python3` on macOS/Linux if `python` isn't found). Install pytest with `python -m pip install pytest` if needed. | Chapters 00–07 |
+| 5 | **Visual Studio Code 1.148 or later: the stable release, not Insiders** | In VS Code, select **Help → About** (macOS: **Code → About Visual Studio Code**), or run `code --version` | Chapter 06 |
+| 6 | **Your Atlassian MCP server works in VS Code stable** | In VS Code, open the Command Palette, run **MCP: List Servers**, and check that your Atlassian server is listed and running | Chapter 06 |
+| 7 | **Access to the workshop Jira project and Confluence space** | In a browser, open the Jira issue and Confluence page your facilitator sent you | Chapter 06 |
+| 8 | **Terminal basics** | You're comfortable with commands like `cd` and `ls` | All chapters |
+
+> 💡 **Why these versions?** The workshop was tested with GitHub Copilot CLI 1.0.116, the latest stable release on 26 November 2026. VS Code 1.148 was the latest stable VS Code release on that date. Older versions may show different commands or menus than the ones in this course.
+
+> ⚠️ **Use VS Code stable, not VS Code Insiders.** Insiders keeps its own settings, MCP server list, and sign-ins. If your Atlassian MCP server is set up only in Insiders, tell your facilitator before the workshop. Chapter 06 expects the server to work in VS Code stable on the same computer where you run Copilot CLI.
+
+**Need to update?**
+
+- **Copilot CLI**: if `copilot --version` shows a version older than 1.0.116, run `copilot update stable`, then check `copilot --version` again. You can also update with the method you used to install it, for example `npm install -g @github/copilot@latest`, `winget upgrade GitHub.Copilot`, or `brew upgrade copilot-cli`.
+- **VS Code**: select **Help → Check for Updates** (macOS: **Code → Check for Updates**). On Linux, update with your package manager.
+- **Company-managed computer?** Use your organization's approved software update process. If you can't update before the workshop, tell your facilitator which versions you have.
 
 ### What "Copilot Access" Means
 
@@ -41,32 +62,21 @@ GitHub Copilot CLI requires an active Copilot subscription. You can check your s
 
 If you see "You don't have access to GitHub Copilot," you'll need to use the free option, subscribe to a plan, or join an organization that provides access.
 
+If you get Copilot through **Copilot Business** or **Copilot Enterprise**, an administrator must allow Copilot CLI and, for Chapter 06, MCP servers. Your facilitator checks this with your organization before the workshop.
+
 ---
 
 ## Installation
 
 > ⏱️ **Time estimate**: Installation takes 2-5 minutes. Authentication adds another 1-2 minutes.
 
-### GitHub Codespaces (Zero Setup)
+This workshop uses a **local installation only**. Copilot CLI must run on the same computer as VS Code so that it can use the Atlassian MCP connection you already have there (Chapter 06). Please don't use GitHub Codespaces, a dev container, WSL, or a remote SSH host for this workshop.
 
-If you don't want to install any of the prerequisites you can use GitHub Codespaces, which has the GitHub Copilot CLI ready to go (you'll need to sign in), and pre-installs Python and pytest.
-
-1. [Fork this repository](https://github.com/github/copilot-cli-for-beginners/fork) to your GitHub account
-2. Select **Code** > **Codespaces** > **Create codespace on main**
-3. Wait a few minutes for the container to build
-4. You're ready to go! The terminal will open automatically in the Codespace environment.
-
-> 💡 **Verify in Codespace**: Run `cd samples/book-app-project && python book_app.py help` to confirm Python and the sample app are working.
-
-### Local Installation
-
-Follow these steps if you'd like to run Copilot CLI on your local machine with the course samples.
-
-1. Clone the repo to get the course samples on your machine:
+1. Clone the workshop repository to get the course samples on your machine:
 
     ```bash
-    git clone https://github.com/github/copilot-cli-for-beginners
-    cd copilot-cli-for-beginners
+    git clone https://github.com/annawiewer/copilot-cli-for-beginners-day2
+    cd copilot-cli-for-beginners-day2
     ```
 
 2. Install Copilot CLI using one of the following options.
@@ -98,6 +108,14 @@ Follow these steps if you'd like to run Copilot CLI on your local machine with t
     curl -fsSL https://gh.io/copilot-install | bash
     ```
 
+3. Check that you have version **1.0.116 or later**:
+
+    ```bash
+    copilot --version
+    ```
+
+    If the version is older, run `copilot update stable` or follow [Need to update?](#workshop-preflight), then check the version again.
+
 <details>
 <summary>Optional: Enable shell tab completion</summary>
 
@@ -127,7 +145,7 @@ Restart your shell after adding persistent completion. PowerShell is supported f
 
 ## Authentication
 
-Open a terminal window at the root of the `copilot-cli-for-beginners` repository, start the CLI and allow access to the folder.
+Open a terminal window at the root of the `copilot-cli-for-beginners-day2` repository, start the CLI and allow access to the folder.
 
 ```bash
 copilot
@@ -197,14 +215,14 @@ After you receive a response, you can exit the CLI:
 
 The course provides a sample app that you'll explore and improve throughout the course using the CLI *(You can see the code for this in /samples/book-app-project)*. Check that the *Python book collection terminal app* works before you get started. Run `python` or `python3` depending on your system.
 
-> **Note:** The primary examples shown throughout the course use Python (`samples/book-app-project`) so you'll need to have [Python 3.10+](https://www.python.org/downloads/) available on your local machine if you chose that option (the Codespace already has it installed). JavaScript (`samples/book-app-project-js`) and C# (`samples/book-app-project-cs`) versions are also available if you prefer to work with those languages. Each sample has a README with instructions for running the app in that language.
+> **Note:** The primary examples shown throughout the course use Python (`samples/book-app-project`), so you'll need [Python 3.10+](https://www.python.org/downloads/) on your machine. JavaScript (`samples/book-app-project-js`) and C# (`samples/book-app-project-cs`) versions are also available if you prefer to work with those languages. Each sample has a README with instructions for running the app in that language.
 
 ```bash
 cd samples/book-app-project
 python book_app.py list
 ```
 
-**Expected output**: A list of 5 books including "The Hobbit", "1984", and "Dune".
+**Expected output**: A list of 5 books including "The Hobbit", "1984", and "Dune". Books you've already read are marked with `[x]`.
 
 ### Step 3: Try Copilot CLI with the Book App
 
@@ -259,6 +277,17 @@ curl -fsSL https://gh.io/copilot-install | bash
 1. Verify you have a Copilot subscription at [github.com/settings/copilot](https://github.com/settings/copilot)
 2. Check that your organization permits CLI access if using a work account
 
+### `copilot --version` shows a version older than 1.0.116
+
+Update to the latest stable release, then check again:
+
+```bash
+copilot update stable
+copilot --version
+```
+
+If that doesn't work, update with the method you used to install it (for example `npm install -g @github/copilot@latest`, `winget upgrade GitHub.Copilot`, or `brew upgrade copilot-cli`). On a company-managed computer, use your organization's approved update process.
+
 ### "Authentication failed"
 
 Re-authenticate:
@@ -290,10 +319,11 @@ copilot
 
 ## 🔑 Key Takeaways
 
-1. **A GitHub Codespace is a quick way to get started** - Python, pytest, and GitHub Copilot CLI are all pre-installed so you can jump right into the demos
-2. **Multiple installation methods** - Choose what works for your system (Homebrew, WinGet, npm, or install script)
-3. **One-time authentication** - Login persists until token expires
-4. **The book app works** - You'll use `samples/book-app-project` throughout the entire course
+1. **Install locally for this workshop** - Copilot CLI runs on the same computer as VS Code, so Chapter 06 can reuse your existing Atlassian MCP connection
+2. **Check your versions first** - Copilot CLI 1.0.116 or later and VS Code stable 1.148 or later (not Insiders)
+3. **Multiple installation methods** - Choose what works for your system (Homebrew, WinGet, npm, or install script)
+4. **One-time authentication** - Login persists until token expires
+5. **The book app works** - You'll use `samples/book-app-project` throughout the entire course
 
 > 📚 **Official Documentation**: [Install Copilot CLI](https://docs.github.com/copilot/how-tos/copilot-cli/cli-getting-started) for installation options and requirements.
 

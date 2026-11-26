@@ -16,7 +16,7 @@ def show_books(books):
 
     # BUG 7: Off-by-one - starts numbering at 0 instead of 1
     for index, book in enumerate(books):
-        status = "✓" if book.read else " "
+        status = "x" if book.read else " "
         print(f"{index}. [{status}] {book.title} by {book.author} ({book.year})")
 
     print()

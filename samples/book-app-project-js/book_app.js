@@ -12,7 +12,7 @@ function showBooks(books) {
   console.log("\nYour Book Collection:\n");
 
   books.forEach((book, index) => {
-    const status = book.read ? "✓" : " ";
+    const status = book.read ? "x" : " ";
     console.log(`${index + 1}. [${status}] ${book.title} by ${book.author} (${book.year})`);
   });
 

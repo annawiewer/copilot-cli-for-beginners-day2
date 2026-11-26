@@ -204,7 +204,7 @@ Choose non-sensitive training content approved for use with Copilot. Give each p
 
 The examples use placeholders, not pre-created customer data. Replace `PROJ`, `PROJ-142`, and `ENG` throughout with the supplied values. Do not create workshop issues or pages during this read-only exercise.
 
-Use the terminal on the **same host** as the working VS Code connection. A server configured on a laptop is not automatically available in a Codespace, container, WSL, or SSH host. If the workshop runs there, the facilitator must verify the approved configuration, runtime, network access, and authentication in that environment first.
+Use a terminal on the **same computer** where VS Code's Atlassian connection works. This workshop uses a local installation only: a server configured on your laptop is not automatically available in a Codespace, container, WSL, or SSH host.
 
 #### Step 1: Check whether Copilot CLI already sees the server
 
@@ -402,7 +402,7 @@ If either product is inaccessible, stop and use the [blocked-access fallback](#b
 }
 ```
 
-> 💡 **The `.` path**: The `.` means "current directory". Copilot can access files relative to where you launched it. In a Codespace, this is your workspace root. You can also use an absolute path like `/workspaces/copilot-cli-for-beginners` if you prefer.
+> 💡 **The `.` path**: The `.` means "current directory". Copilot can access files relative to where you launched it, for example the root of your `copilot-cli-for-beginners-day2` folder. You can also use the folder's absolute path if you prefer.
 
 Add this to your `~/.copilot/mcp-config.json`. MCP configuration changes take effect between turns.
 
@@ -589,7 +589,7 @@ The GitHub MCP server is **built-in**. If you logged into Copilot (which you did
 <details>
 <summary><strong>Authentication in Dev Containers</strong></summary>
 
-- **GitHub Codespaces** (recommended): Authentication is automatic. The `gh` CLI inherits your Codespace token. No action needed.
+- **GitHub Codespaces** (not used in this workshop): Authentication is automatic. The `gh` CLI inherits your Codespace token.
 - **Local dev container (Docker)**: Run `gh auth login` after the container starts, then restart Copilot.
 
 **Troubleshooting authentication:**
@@ -1187,7 +1187,7 @@ Optional after the workshop: follow the [Custom MCP Server Guide](mcp-custom-ser
 | Copying `${input:...}`, `${env:...}`, or `envFile` unchanged | Missing credentials or invalid values | Follow the conversion table and supply approved variables on the CLI host |
 | Using the Rovo allowlist for a different provider | Required tools are missing | Use the installed provider's exact read-tool names, never `["*"]` as a workaround |
 | Setting `READ_ONLY_MODE` only outside a Docker container | Server process does not receive it | Pass it to the container before the image argument; also keep the CLI tool allowlist |
-| Using the laptop setup inside a container or Codespace | Commands, paths, or credentials are unavailable | Preflight the actual execution environment with the facilitator |
+| Using the laptop setup inside a container or Codespace | Commands, paths, or credentials are unavailable | Run Copilot CLI locally on the same computer as VS Code, as described in the [Chapter 00 preflight](../00-quick-start/README.md#workshop-preflight) |
 | Treating an empty result as an access failure | Unnecessary troubleshooting | Compare with the browser and try the supplied issue/page in the same approved scope |
 | Treating saved configuration as proof | Exercises fail later | Verify actual search and read tool calls for both products |
 
@@ -1254,7 +1254,7 @@ copilot mcp enable atlassian
 
 > 💡 **When to use which?** Use `/mcp` slash commands when you're already in a chat session. Use `copilot mcp` from the terminal when you want to quickly check or change your server settings before starting a session.
 
-Commands here follow Copilot CLI `1.0.117-2`. If your installed version differs, check `/mcp` help or `copilot mcp --help`. Use the manual configuration path above if a terminal subcommand is unavailable, or update through your organization's approved process.
+The terminal `copilot mcp` commands here were checked with Copilot CLI `1.0.116` (stable) and `1.0.117-2`. If your version is older than 1.0.116, update it as described in the [Chapter 00 preflight](../00-quick-start/README.md#workshop-preflight). If your installed version differs, check `/mcp` help or `copilot mcp --help`. Use the manual configuration path above if a terminal subcommand is unavailable, or update through your organization's approved process.
 
 </details>
 

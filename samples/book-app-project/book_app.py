@@ -15,7 +15,7 @@ def show_books(books):
     print("\nYour Book Collection:\n")
 
     for index, book in enumerate(books, start=1):
-        status = "✓" if book.read else " "
+        status = "x" if book.read else " "
         print(f"{index}. [{status}] {book.title} by {book.author} ({book.year})")
 
     print()

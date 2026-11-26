@@ -51,3 +51,15 @@ def test_remove_book_invalid():
     collection = BookCollection()
     result = collection.remove_book("Nonexistent Book")
     assert result is False
+
+def test_show_books_output_works_in_windows_terminals(capsys):
+    import book_app
+
+    collection = BookCollection()
+    collection.add_book("Dune", "Frank Herbert", 1965)
+    collection.mark_as_read("Dune")
+    book_app.show_books(collection.list_books())
+
+    output = capsys.readouterr().out
+    assert "1. [x] Dune by Frank Herbert (1965)" in output
+    output.encode("cp1252")

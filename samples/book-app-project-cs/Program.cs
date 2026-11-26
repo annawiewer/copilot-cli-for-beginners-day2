@@ -16,7 +16,7 @@ void ShowBooks(List<Book> books)
     for (int i = 0; i < books.Count; i++)
     {
         var book = books[i];
-        var status = book.Read ? "✓" : " ";
+        var status = book.Read ? "x" : " ";
         Console.WriteLine($"{i + 1}. [{status}] {book.Title} by {book.Author} ({book.Year})");
     }
 

@@ -12,11 +12,10 @@ weight: 0
 ![GitHub Copilot CLI for Beginners](./assets/copilot-banner.png)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)&ensp;
-[![Open project in GitHub Codespaces](https://img.shields.io/badge/Codespaces-Open-blue?style=flat-square&logo=github)](https://codespaces.new/github/copilot-cli-for-beginners?hide_repo_select=true&ref=main&quickstart=true)&ensp;
 [![Official Copilot CLI documentation](https://img.shields.io/badge/GitHub-CLI_Documentation-00a3ee?style=flat-square&logo=github)](https://docs.github.com/en/copilot/how-tos/copilot-cli)&ensp;
 [![Join AI Foundry Discord](https://img.shields.io/badge/Discord-AI_Community-blue?style=flat-square&logo=discord&color=5865f2&logoColor=fff)](https://aka.ms/foundry/discord)
 
-🎯 [What You'll Learn](#what-youll-learn) &ensp; ✅ [Prerequisites](#prerequisites) &ensp; 🤖 [Copilot Family](#understanding-the-github-copilot-family) &ensp; 📚 [Course Structure](#course-structure) &ensp; 📋 [Command Reference](#-github-copilot-cli-command-reference)
+🎯 [What You'll Learn](#-what-youll-learn) &ensp; ✅ [Prerequisites](#-prerequisites) &ensp; 🤖 [Copilot Family](#-understanding-the-github-copilot-family) &ensp; 📚 [Course Structure](#-course-structure) &ensp; 📋 [Command Reference](#-github-copilot-cli-command-reference)
 
 # GitHub Copilot CLI for Beginners
 
@@ -26,7 +25,7 @@ GitHub Copilot CLI brings AI assistance directly to your terminal. Instead of sw
 
 Think of it as having a knowledgeable colleague available 24/7 who can read your code, explain confusing patterns, and help you work faster!
 
-> 📘 **Prefer a web experience?** You can follow this course right here on GitHub, or view it on [Awesome Copilot](https://awesome-copilot.github.com/learning-hub/cli-for-beginners/) for a more traditional browsing experience.
+> 📘 **Workshop participants:** follow the course in this repository. The web version on [Awesome Copilot](https://awesome-copilot.github.com/learning-hub/cli-for-beginners/) is the original course and doesn't include this workshop's Jira and Confluence chapter.
 
 This course is designed for:
 
@@ -49,6 +48,7 @@ Before starting, ensure you have:
 - **GitHub account**: [Create one free](https://github.com/signup)<br>
 - **GitHub Copilot access**: [Free offering](https://github.com/features/copilot/plans), [Monthly subscription](https://github.com/features/copilot/plans), or [Free for students/teachers](https://education.github.com/pack)<br>
 - **Terminal basics**: Comfortable with `cd`, `ls`, running commands
+- **Workshop preflight**: Complete the [Chapter 00 checklist](./00-quick-start/README.md#workshop-preflight) before the session. It covers a local installation of Copilot CLI 1.0.116 or later, VS Code stable 1.148 or later (not Insiders), Python 3.10+ with pytest, and your Atlassian MCP connection.
 
 ## 🤖 Understanding the GitHub Copilot Family
 
@@ -96,7 +96,7 @@ The **[GitHub Copilot CLI command reference](https://docs.github.com/en/copilot/
 
 ## 🙋 Getting Help
 
-- 🐛 **Found a bug?** [Open an Issue](https://github.com/github/copilot-cli-for-beginners/issues)
+- 🐛 **Stuck or found a problem during the workshop?** Tell your facilitator so it can be fixed for everyone.
 - 📚 **Official Docs:** [GitHub Copilot CLI Documentation](https://docs.github.com/copilot/concepts/agents/about-copilot-cli)
 
 ## Contributing
