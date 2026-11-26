@@ -75,7 +75,7 @@ This course focuses on **GitHub Copilot CLI**, bringing AI assistance directly t
 | 03 | ⚡ [Development Workflows](./03-development-workflows/README.md) | Code review, debug, test generation |
 | 04 | 🤖 [Create Specialized AI Assistants](./04-agents-custom-instructions/README.md) | Custom agents for your workflow |
 | 05 | 🛠️ [Automate Repetitive Tasks](./05-skills/README.md) | Skills that load automatically |
-| 06 | 🔌 [Connect to GitHub, Databases & APIs](./06-mcp-servers/README.md) | MCP server integration |
+| 06 | 🔌 [Connect to Jira & Confluence with MCP](./06-mcp-servers/README.md) | Read-only Atlassian context and code planning |
 | 07 | 🎯 [Putting It All Together](./07-putting-it-together/README.md) | Complete feature workflows |
 
 ## 📖 How This Course Works

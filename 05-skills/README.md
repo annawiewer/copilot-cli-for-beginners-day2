@@ -926,9 +926,9 @@ Skills extend what Copilot can do with auto-loaded instructions. But what about 
 In **[Chapter 06: MCP Servers](../06-mcp-servers/README.md)**, you'll learn:
 
 - What MCP (Model Context Protocol) is
-- Connecting to GitHub, filesystem, and documentation services
-- Configuring MCP servers
-- Multi-server workflows
+- Reusing your existing Atlassian MCP connection for Jira and Confluence
+- Configuring and checking read-only MCP tools
+- Combining Jira, Confluence, and local code context
 
 ---
 

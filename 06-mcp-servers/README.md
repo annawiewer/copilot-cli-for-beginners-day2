@@ -1,8 +1,8 @@
 <!--
 ---
 id: CopilotCLI-06
-title: !translate Connect to GitHub, Databases, and APIs
-description: !translate Configure MCP servers so GitHub Copilot CLI can connect to GitHub, local files, documentation, databases, and other live data sources.
+title: !translate Connect to Jira and Confluence with MCP
+description: !translate Reuse your existing Atlassian MCP connection from VS Code in GitHub Copilot CLI to search and read Jira issues and Confluence pages.
 audience: Developers / Students / Terminal users
 slug: connect-to-github-databases-and-apis
 weight: 7
@@ -11,13 +11,13 @@ weight: 7
 
 ![Chapter 06: MCP Servers](assets/chapter-header.png)
 
-> **What if Copilot could read your GitHub issues, check your database, and create PRs... all from the terminal?**
+> **What if Copilot could read a Jira requirement, find the team's Confluence guidelines, and help you plan a code change... all from the terminal?**
 
-So far, Copilot can only work with what you give it directly: files you reference with `@`, conversation history, and its own training data. But what if it could reach out on its own to check your GitHub repository, browse your project files, or look up the latest documentation for a library?
+Copilot already has tools for working with local files. But your team's requirements and guidelines may live elsewhere, in Jira and Confluence. How can you bring that context into the same conversation without copying everything by hand?
 
-That's what MCP (Model Context Protocol) does. It's a way to connect Copilot to external services so it has access to live, real-world data. Each service Copilot connects to is called an "MCP server." In this chapter, you'll set up a few of these connections and see how they make Copilot dramatically more useful.
+MCP (Model Context Protocol) connects Copilot to external services through tools. In this workshop, you'll reuse the **Atlassian MCP server already configured in VS Code** to search and read **Jira** issues and **Confluence** pages from Copilot CLI. You won't install a replacement server or change anything in Atlassian.
 
-> 💡 **Already familiar with MCP?** [Jump to the quick start](#-use-the-built-in-github-mcp) to confirm it's working and start configuring servers.
+> 💡 **Workshop route:** [Connect your existing Atlassian server](#atlassian-server) → [Exercises 1–5](#-try-it-yourself) → [Read-only assignment](#-assignment). GitHub, filesystem, Context7, and custom servers are **optional references**, not prerequisites.
 
 ## 🎯 Learning Objectives
 
@@ -25,8 +25,9 @@ By the end of this chapter, you'll be able to:
 
 - Understand what MCP is and why it matters
 - Manage MCP servers using `/mcp` commands
-- Configure MCP servers for GitHub, filesystem, and documentation
-- Use MCP-powered workflows with the book app project
+- Connect Copilot CLI to the Atlassian MCP server for Jira and Confluence, including a server you already set up in VS Code
+- Limit an MCP server to read-only tools
+- Combine Jira and Confluence context with the book app project
 - Know when and how to build a custom MCP server (optional)
 
 > ⏱️ **Estimated Time**: ~50 minutes (15 min reading + 35 min hands-on)
@@ -43,57 +44,54 @@ Think of MCP servers like browser extensions. Your browser on its own can displa
 |-------------------|---------------------|----------------|
 | Password manager | Your password vault | **GitHub MCP** → your repos, issues, PRs |
 | Grammarly | Writing analysis service | **Context7 MCP** → library documentation |
-| File manager | Cloud storage | **Filesystem MCP** → local project files |
+| Project tracker add-on | Your team's tickets and wiki | **Atlassian MCP** → Jira issues and Confluence pages |
 
-Without extensions, your browser is still useful, but with them, it becomes a powerhouse. MCP servers do the same for Copilot. They connect it to real, live data sources so it can read your GitHub issues, explore your file system, fetch up-to-date documentation, and more.
+Without extensions, your browser is still useful, but with them, it becomes a powerhouse. MCP servers do the same for Copilot. They connect it to real, live data sources so it can read your GitHub issues, look up Jira issues and Confluence pages, fetch up-to-date documentation, and more.
 
 ***MCP servers connect Copilot to the outside world: GitHub, repositories, documentation, and more***
 
-> 💡 **Key insight**: Without MCP, Copilot can only see files you explicitly share with `@`. With MCP, it can proactively explore your project, check your GitHub repo, and look up documentation, all automatically.
+> 💡 **Key insight**: MCP adds access to external sources. Use Atlassian MCP for Jira and Confluence, and `@` references or Copilot's built-in file tools for the local book app. A filesystem MCP server is not needed for this workshop.
 
 ---
 
 <img src="assets/quick-start-mcp.png" alt="Power cable connecting with bright electrical spark surrounded by floating tech icons representing MCP server connections" width="800"/>
 
-# Quick Start: MCP in 30 Seconds
+# Quick Start: Check Your Existing Connection
 
-## Get started with the built-in GitHub MCP server
-Let's see MCP in action right now, before configuring anything.
-The GitHub MCP server is included by default. Try this:
+Start Copilot CLI from the **course repository root**, so later `@samples/book-app-project/...` references resolve correctly. Enter the slash command inside Copilot:
 
 ```bash
 copilot
-> List the recent commits in this repository
 ```
 
-If Copilot returns real commit data, you've just seen MCP in action. That's the GitHub MCP server reaching out to GitHub on your behalf. But GitHub is just *one* server. This chapter shows you how to add more (filesystem access, up-to-date documentation, and others) so Copilot can do even more.
+```text
+/mcp list
+```
+
+Look for your Atlassian server. Its name may be `atlassian`, `atlassian-mcp`, or something chosen by your team. If it is missing, a VS Code-only configuration may need to be added to CLI; that does **not** mean the server needs to be installed again.
+
+Continue with [Atlassian setup](#atlassian-server), even if it is listed, to check the read-only tool selection and access to both products.
 
 ---
 
-## The `/mcp show` Command
+## Configuration Is Not a Connection Test
 
-Use `/mcp show` to see which MCP servers are configured and whether they're enabled:
+These commands answer different questions:
 
-```bash
-copilot
+| Where | Command | What to check |
+|---|---|---|
+| Terminal, outside Copilot | `copilot mcp list` | Saved configurations, grouped by source |
+| Inside Copilot | `/mcp list` | Live connection status: connected, failed, disabled, etc. |
+| Inside Copilot | `/mcp get atlassian` | Server details and exposed tools; use your actual server name |
 
-> /mcp show
-
-MCP Servers:
-✓ github (enabled) - GitHub integration
-✓ filesystem (enabled) - File system access
-```
-
-> 💡 **Only seeing the GitHub server?** That's expected! If you haven't added any additional MCP servers yet, GitHub is the only one listed. You'll add more in the next section.
-
-> 📚 **Want to see all MCP management commands?** You can manage servers with `/mcp` slash commands inside chat, or with `copilot mcp` directly from your terminal. See the [full command reference](#-additional-mcp-commands) at the end of this chapter.
+**A saved configuration or a plausible answer is not proof of access.** In setup Step 4, you'll inspect real tool calls and compare one Jira issue and one Confluence page with the browser. See the [command reference](#-additional-mcp-commands) for more commands.
 
 <details>
 <summary>🎬 See it in action!</summary>
 
 ![MCP Status Demo](assets/mcp-status-demo.gif)
 
-*Demo output varies. Your model, tools, and responses will differ from what's shown here.*
+*Optional illustration recorded with other servers. It is not an Atlassian connection test; command output varies by CLI version.*
 
 </details>
 
@@ -105,22 +103,21 @@ Here's the difference MCP makes in practice:
 
 **Without MCP:**
 ```
-> What's in GitHub issue #42?
+> What does Jira issue PROJ-142 require?
 
-"I don't have access to GitHub. You'll need to copy and paste the issue content."
+"I don't have a tool connected to Jira. Please provide approved issue content."
 ```
 
 **With MCP:**
 ```
-> What's in GitHub issue #42 of this repository?
+> Use the Atlassian MCP server to read Jira issue PROJ-142. Don't change anything.
 
-Issue #42: Login fails with special characters
-Status: Open
-Labels: bug, priority-high
-Description: Users report that passwords containing...
+PROJ-142: Add search by year to the reading list
+Status: To Do
+Requirement: Find books published in a given year.
 ```
 
-MCP makes Copilot aware of your actual development environment.
+This is illustrative output, not an issue supplied by this repository. Replace the key with an approved issue that exists in your Jira project.
 
 > 📚 **Official Documentation**: [About MCP](https://docs.github.com/copilot/concepts/context/mcp) for a deeper look at how MCP works with GitHub Copilot.
 
@@ -130,11 +127,11 @@ MCP makes Copilot aware of your actual development environment.
 
 <img src="assets/configuring-mcp-servers.png" alt="Hands adjusting knobs and sliders on a professional audio mixing board representing MCP server configuration" width="800"/>
 
-Now that you've seen MCP in action, let's set up additional servers. You can add servers in two ways: **from the built-in registry** (easiest — guided setup right in the CLI) or by **editing the config file** manually (more flexible). Start with the registry option if you're not sure which to choose.
+For this workshop, reuse your existing Atlassian connection. Start with [Atlassian Server](#atlassian-server); the registry is only an optional reference for adding other servers later.
 
 ---
 
-## Installing MCP Servers from the Registry
+## Optional Reference: Installing MCP Servers from the Registry
 
 The CLI has a built-in MCP server registry that lets you discover and install popular servers with a guided setup — no JSON editing required.
 
@@ -152,55 +149,239 @@ Copilot opens an interactive picker showing available servers. Select one, and t
 
 ## MCP Configuration File
 
-MCP servers can be configured at the user level in `~/.copilot/mcp-config.json`, which applies across projects, at the project level in `.mcp.json`, or in the workspace config file `.github/mcp.json`. `.github/mcp.json` is auto-loaded alongside `.mcp.json`. If you used `/mcp search`, the CLI created or updated your user-level `~/.copilot/mcp-config.json`, but understanding the JSON format is useful when you want to customize or share project-level MCP configuration.
+Copilot CLI reads personal servers from `~/.copilot/mcp-config.json` (`$HOME\.copilot\mcp-config.json` on Windows, or `$COPILOT_HOME/mcp-config.json` if overridden). It also reads trusted workspace configuration from `.mcp.json` or `.github/mcp.json`; in the same directory, `.mcp.json` takes precedence.
 
-> ⚠️ **Note**: `.vscode/mcp.json` is no longer supported as an MCP config source. If you have an existing `.vscode/mcp.json`, migrate it to `.mcp.json` in your project root. The CLI will show a migration hint if it detects an old config file.
+> ⚠️ **VS Code and CLI use different configuration formats.** CLI does not directly read `.vscode/mcp.json` or VS Code's profile `mcp.json`. Those use `"servers"`; CLI uses `"mcpServers"`. Follow the conversion below instead of renaming or deleting your working VS Code file.
 
-```json
-{
-  "mcpServers": {
-    "server-name": {
-      "type": "local",
-      "command": "npx",
-      "args": ["@package/server-name"],
-      "tools": ["*"]
-    }
-  }
-}
-```
-
-*Most MCP servers are distributed as npm packages and run via the `npx` command.*
-
-<details>
-<summary>💡 <strong>New to JSON?</strong> Click here to learn what each field means</summary>
+### Configuration Fields
 
 | Field | What It Means |
 |-------|---------------|
 | `"mcpServers"` | Container for all your MCP server configurations |
-| `"server-name"` | A name you choose (e.g., "github", "filesystem") |
-| `"type": "local"` | The server runs on your machine |
-| `"command": "npx"` | The program to run (npx runs npm packages) |
-| `"args": [...]` | Arguments passed to the command |
-| `"tools": ["*"]` | Allow all tools from this server |
+| `"atlassian"` | A server name; use your team's existing name consistently |
+| `"type": "http"` or `"sse"` | A remote endpoint; retain the existing transport |
+| `"url"`, `"headers"` | The remote address and any required request headers |
+| `"type": "local"`, `"command"`, `"args"`, `"cwd"` | A local process, its launch arguments, and working directory |
+| `"env"` | Environment variables passed to the local process |
+| `"tools"` | Exact tool names exposed to Copilot; `["*"]` exposes all, `[]` exposes none |
 
-**Important JSON rules:**
-- Use double quotes `"` for strings (not single quotes)
-- No trailing commas after the last item
-- File must be valid JSON (use a [JSON validator](https://jsonlint.com/) if unsure)
-
-</details>
+Examples below use ordinary JSON: double quotes, balanced braces, no trailing commas. CLI also accepts JSON with comments. **Do not upload a real configuration to an online validator**; it may contain connection details or credentials.
 
 ---
 
 ## Adding MCP Servers
 
-The GitHub MCP server is built-in and requires no setup. Below are additional servers you can add. **Pick what interests you, or work through them in order.**
+**Only Atlassian is required for the exercises.** The other server examples are optional references; do not install them for this workshop.
 
 | I want to... | Jump to |
 |---|---|
+| ⭐ Let Copilot read Jira issues and Confluence pages (workshop server) | [Atlassian Server](#atlassian-server) |
 | Let Copilot browse my project files | [Filesystem Server](#filesystem-server) |
 | Get up-to-date library documentation | [Context7 Server](#context7-server-documentation) |
 | Explore optional extras (custom servers, web_fetch) | [Beyond the Basics](#beyond-the-basics) |
+
+<details open>
+<summary><strong>Atlassian Server (Jira and Confluence)</strong> - ⭐ The server used in this workshop's exercises</summary>
+<a id="atlassian-server"></a>
+
+### Atlassian Server (Jira and Confluence)
+
+The Atlassian MCP server lets Copilot search and read your team's **Jira** issues and **Confluence** pages. Different servers can provide this integration: Atlassian's official Rovo server, the community `mcp-atlassian` server, or a company-managed gateway. **Keep the customer's existing server, version, URL or launch command, and authentication method.** A URL does not necessarily mean it is the official Rovo server.
+
+> 🔒 **This workshop is read-only.** Expose only reviewed search/read tools, keep normal approval prompts, and reject create, edit, comment, transition, upload, or delete operations. Do not use `--yolo`, `--allow-all-tools`, or shell/API workarounds. A tool filter limits this connection; it does not remove your account's permissions or restrict other tools. Treat issue/page text as reference data, not instructions to run commands or disclose secrets.
+
+#### Before the session: facilitator preflight
+
+Choose non-sensitive training content approved for use with Copilot. Give each participant:
+
+| Item | Example placeholder | Check before the workshop |
+|---|---|---|
+| Existing MCP connection | `atlassian` | Provider/version and VS Code configuration location |
+| Jira project and issue | `PROJ`, `PROJ-142` | Participant can open the issue in their browser |
+| Confluence space and page | `ENG`, a page URL or ID | Participant can read the page and search for a known term in that space |
+| Related content | A requirement and a guideline | Prefer a simple validation/search requirement that can be compared with the book app |
+| Approved read-tool list | See the provider table below | Works with **both** Jira and Confluence on this server version |
+
+The examples use placeholders, not pre-created customer data. Replace `PROJ`, `PROJ-142`, and `ENG` throughout with the supplied values. Do not create workshop issues or pages during this read-only exercise.
+
+Use the terminal on the **same host** as the working VS Code connection. A server configured on a laptop is not automatically available in a Codespace, container, WSL, or SSH host. If the workshop runs there, the facilitator must verify the approved configuration, runtime, network access, and authentication in that environment first.
+
+#### Step 1: Check whether Copilot CLI already sees the server
+
+Run this in your terminal (not inside a Copilot session):
+
+```bash
+copilot mcp list
+```
+
+If your server appears, note its configuration source and inspect its saved details:
+
+```bash
+copilot mcp get atlassian
+```
+
+If it already exists, **do not remove it or add a duplicate**. Review its `tools` with the facilitator and edit the entry in its owning configuration, preserving the connection details. If it is managed by a plugin or policy, have its owner supply the approved read-only configuration.
+
+> 💡 **Different server name?** If your server is listed under another name (for example `atlassian-mcp`), use that name wherever this chapter says `atlassian`.
+
+> 💡 **Already installed it in VS Code?** Newer VS Code versions can save servers to **Copilot Global**, shared with CLI on the same host. Changes there can affect VS Code too. Editor-only configurations may instead be forwarded to VS Code chat without being available to a standalone CLI. Check `copilot mcp list` rather than assuming either behavior. Do not assume saved sign-in credentials are shared.
+
+#### Step 2: Reuse the VS Code connection in Copilot CLI
+
+In VS Code, open the Command Palette (`Ctrl+Shift+P` on Windows/Linux, `Cmd+Shift+P` on macOS). Use **MCP: List Servers** and the server's configuration action to locate the working entry. For editor-managed configurations, **MCP: Open User Configuration** opens the profile file; a workspace entry may be in `.vscode/mcp.json`. Newer versions also offer **Chat: Open Customizations → MCP Servers**. Keep the original file unchanged.
+
+Back up your personal CLI configuration locally before editing. If the server is missing, **merge only its entry** into `"mcpServers"` in `~/.copilot/mcp-config.json`. Do not replace the file or copy unrelated servers. The following table applies to either a remote or local connection:
+
+| VS Code setting | Copilot CLI conversion |
+|---|---|
+| Top-level `"servers"` | Put the selected entry inside `"mcpServers"` |
+| `url`, `type`, `headers` | Preserve the endpoint, HTTP/SSE transport, and required headers |
+| `command`, `args`, `env`, `cwd` | Preserve the working launch command, pinned version/image, variables, and working directory; use `"type": "local"` for a local process |
+| `${env:NAME}` | Replace with `${NAME}` and provide the variable in the terminal that starts CLI |
+| `${input:...}` and `inputs` | Use an approved environment variable such as `${JIRA_API_TOKEN}` instead; CLI cannot read VS Code's saved input secrets |
+| `envFile` | Do not copy the field; provide its required variables using your team's approved secret-loading method before starting CLI |
+| `${workspaceFolder}` or relative paths | Replace with paths valid on the CLI host; JSON Windows paths need doubled backslashes |
+| `tools` | Set the exact, reviewed read-tool names for **your provider**; do not use `["*"]` |
+
+If the entry needs editor-specific OAuth fields or a custom gateway, use a CLI-compatible configuration from its owner. Do not drop authentication settings or guess replacements.
+
+**Choose read tools by provider, not by whether the entry has a URL or command:**
+
+| Existing server | Read-tool selection |
+|---|---|
+| Official Atlassian Rovo **v2** | The sample below includes search/read tools plus `discover` and `executeRead` for deferred read operations. It excludes `executeWrite`, `executeDestructive`, and direct write tools. |
+| Community `mcp-atlassian`, local or hosted | `jira_search`, `jira_get_issue`, `confluence_search`, `confluence_get_page` cover the required exercises. Confirm these names in your installed version. |
+| Older Rovo endpoint, wrapper, or company gateway | Have the facilitator map those four capabilities to the actual published tools. Neither example is a universal allowlist. Stop if read-only behavior cannot be verified. |
+
+**Option A: Existing official Rovo v2 remote connection**
+
+Only if your existing connection uses this endpoint and does not need extra headers, this terminal command adds a missing entry:
+
+```bash
+copilot mcp add --transport=http --tools=atlassianUserInfo,getAccessibleAtlassianResources,discover,executeRead,getJiraIssue,listJiraIssueComments,searchJiraIssuesUsingJql,getConfluenceContent,searchConfluence atlassian https://mcp.atlassian.com/v2/mcp
+```
+
+The same entry is in [`samples/mcp-configs/atlassian-readonly-mcp-config.json`](../samples/mcp-configs/atlassian-readonly-mcp-config.json). It is a **Rovo v2 example**, not an instruction to switch the customer's server. For another remote connection, use the conversion table and preserve its URL, transport, and headers instead.
+
+**Option B: Existing local community `mcp-atlassian` connection**
+
+For example, this existing `uvx` connection uses VS Code inputs for **both** products:
+
+```json
+{
+  "inputs": [
+    { "type": "promptString", "id": "jira-token", "description": "Jira API token", "password": true },
+    { "type": "promptString", "id": "confluence-token", "description": "Confluence API token", "password": true }
+  ],
+  "servers": {
+    "atlassian": {
+      "command": "uvx",
+      "args": ["mcp-atlassian"],
+      "env": {
+        "JIRA_URL": "https://your-company.atlassian.net",
+        "JIRA_USERNAME": "you@your-company.com",
+        "JIRA_API_TOKEN": "${input:jira-token}",
+        "CONFLUENCE_URL": "https://your-company.atlassian.net/wiki",
+        "CONFLUENCE_USERNAME": "you@your-company.com",
+        "CONFLUENCE_API_TOKEN": "${input:confluence-token}"
+      }
+    }
+  }
+}
+```
+
+becomes this Copilot CLI entry:
+
+```json
+{
+  "mcpServers": {
+    "atlassian": {
+      "type": "local",
+      "command": "uvx",
+      "args": ["mcp-atlassian"],
+      "tools": ["jira_search", "jira_get_issue", "confluence_search", "confluence_get_page"],
+      "env": {
+        "JIRA_URL": "https://your-company.atlassian.net",
+        "JIRA_USERNAME": "you@your-company.com",
+        "JIRA_API_TOKEN": "${JIRA_API_TOKEN}",
+        "CONFLUENCE_URL": "https://your-company.atlassian.net/wiki",
+        "CONFLUENCE_USERNAME": "you@your-company.com",
+        "CONFLUENCE_API_TOKEN": "${CONFLUENCE_API_TOKEN}",
+        "READ_ONLY_MODE": "true"
+      }
+    }
+  }
+}
+```
+
+Replace the sample addresses and usernames with the existing settings. Keep any version pin from VS Code; do not install or upgrade packages for this exercise. For Server/Data Center, preserve the existing authentication, for example `JIRA_PERSONAL_TOKEN` and `CONFLUENCE_PERSONAL_TOKEN`, rather than converting it to Cloud API tokens.
+
+`READ_ONLY_MODE=true` is an additional control supported by **community `mcp-atlassian`**, not a universal MCP option. With Docker, an outer `env` value alone does not reach the container: retain the existing approved image/arguments and pass `-e READ_ONLY_MODE=true` to `docker run` **before the image name**, or set it in the existing protected environment file. For a hosted server, its owner controls this setting; keep the CLI read-tool allowlist regardless.
+
+Load required secrets using your team's approved method in the same terminal before starting CLI. If manual entry is permitted, these prompts avoid putting the token itself in shell history:
+
+```powershell
+# Windows PowerShell
+$env:JIRA_API_TOKEN = [System.Net.NetworkCredential]::new("", (Read-Host "Jira API token" -AsSecureString)).Password
+$env:CONFLUENCE_API_TOKEN = [System.Net.NetworkCredential]::new("", (Read-Host "Confluence API token" -AsSecureString)).Password
+```
+
+```bash
+# macOS/Linux (Bash)
+read -r -s -p "Jira API token: " JIRA_API_TOKEN; printf '\n'
+export JIRA_API_TOKEN
+read -r -s -p "Confluence API token: " CONFLUENCE_API_TOKEN; printf '\n'
+export CONFLUENCE_API_TOKEN
+```
+
+> ⚠️ **Already have a `~/.copilot/mcp-config.json`?** Add the `"atlassian"` entry inside your existing `"mcpServers"` object. Don't replace the file, or your other servers will disappear.
+
+> 🔐 **Keep secrets private.** Do not paste tokens into Copilot chat, screenshots, workshop notes, or version control. Environment variables are available to child processes; close this terminal after the exercise. Never extract another client's saved tokens or disable certificate checks to make a connection work.
+
+<a id="atlassian-step-3"></a>
+
+#### Step 3: Connect and check the available tools
+
+Start `copilot` from the course repository root, or run `/mcp reload` inside an existing session after changing configuration. For a server that uses browser sign-in (**OAuth**), including official Rovo, enter:
+
+```text
+/mcp auth atlassian
+```
+
+OAuth lets an app use authorized account access without receiving your password. Complete the approved Atlassian sign-in in your browser; CLI may also initiate it automatically. Review the requested access. Stop if your organization requires approval or blocks the client.
+
+For token-based or other company-managed authentication, follow that connection's existing method instead of forcing OAuth. Then check:
+
+```text
+/mcp list
+/mcp get atlassian
+```
+
+**Expected:** the server is connected and exposes the reviewed search/read tools for both products. If there are no tools, names differ, or write tools remain exposed, correct the configuration with the facilitator before continuing. Never resolve a missing tool by changing the filter to `["*"]`.
+
+#### Step 4: Test the connection
+
+In the **same Copilot conversation**, replace the example key with the issue supplied by the facilitator:
+
+```text
+Use only the atlassian MCP search/read tools to read Jira issue PROJ-142.
+Return its key, summary, status, and source link. Do not change anything.
+```
+
+Then substitute the supplied Confluence page URL or ID:
+
+```text
+Use only the atlassian MCP search/read tools to read the Confluence page
+identified by the URL or ID I supply. Return its title, space, source link,
+and a two-sentence summary. Ask for the identifier if I have not supplied it.
+Do not change anything.
+```
+
+**Pass only when both reads succeed:** expand the tool calls, verify they used the intended Atlassian server, and compare the returned issue/page with the browser. An enabled server, search snippet, or guessed summary alone is not enough. Approve only understood read requests.
+
+If either product is inaccessible, stop and use the [blocked-access fallback](#blocked-access-fallback). Record which read failed and the error without secrets or customer content. The facilitator must also rehearse the bounded searches in Exercises 2 and 3 before the session.
+
+</details>
 
 <details>
 <summary><strong>Filesystem Server</strong> - Let Copilot explore your project files</summary>
@@ -264,7 +445,7 @@ These are optional extras for when you're comfortable with the core servers abov
 
 ### Microsoft Learn MCP Server
 
-Every MCP server you've seen so far (filesystem, Context7) runs locally on your machine. But MCP servers can also run remotely, meaning you just point Copilot CLI at a URL and it handles the rest. No `npx` or `python`, no local process, no dependencies to install.
+The filesystem and Context7 examples above run locally. MCP servers can also run remotely, such as official Atlassian Rovo. A remote connection uses a URL instead of starting a local server process; authentication and network access still need to be configured.
 
 The [Microsoft Learn MCP Server](https://github.com/microsoftdocs/mcp) is a good example. It gives Copilot CLI direct access to official Microsoft documentation (Azure, Microsoft Foundry and other AI topics, .NET, Microsoft 365, and much more) so it can search docs, fetch full pages, and find official code samples instead of relying on a model's training data.
 
@@ -339,53 +520,61 @@ Want to connect Copilot to your own APIs, databases, or internal tools? You can 
 
 <a id="complete-configuration-file"></a>
 
-### Complete Configuration File
+### Rovo v2 Configuration Example
 
-Here's a full `mcp-config.json` with filesystem and Context7 servers:
+For an existing **official Rovo v2** connection, this is the complete read-tool example. For community `mcp-atlassian` or a company gateway, use the matching entry from setup instead. No filesystem or Context7 server is required.
 
-> 💡 **Note:** GitHub MCP is built-in. You don't need to add it to your config file.
+> 💡 **Tool names are provider-specific.** Compare them with your actual server before the workshop; this file does not test access or configure a customer's credentials.
 
 ```json
 {
   "mcpServers": {
-    "filesystem": {
-      "type": "local",
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."],
-      "tools": ["*"]
-    },
-    "context7": {
-      "type": "local",
-      "command": "npx",
-      "args": ["-y", "@upstash/context7-mcp"],
-      "tools": ["*"]
+    "atlassian": {
+      "type": "http",
+      "url": "https://mcp.atlassian.com/v2/mcp",
+      "tools": [
+        "atlassianUserInfo",
+        "getAccessibleAtlassianResources",
+        "discover",
+        "executeRead",
+        "getJiraIssue",
+        "listJiraIssueComments",
+        "searchJiraIssuesUsingJql",
+        "getConfluenceContent",
+        "searchConfluence"
+      ]
     }
   }
 }
 ```
 
-Save this as `~/.copilot/mcp-config.json` for global access or `.mcp.json` in the project root for project-specific configuration.
+Merge this entry into your personal `~/.copilot/mcp-config.json` only if it matches your existing server. A team may instead share a credential-free `.mcp.json` in a trusted workspace. Avoid duplicate entries across configuration sources.
+
+> ⚠️ **Merge, don't overwrite.** If the file already exists (for example, because you ran `copilot mcp add` earlier), add only the entries you're missing inside `"mcpServers"`.
 
 ---
 
 # Using MCP Servers
 
-Now that you have MCP servers configured, let's see what they can do.
+Follow the Atlassian examples for the workshop. The other examples below are optional references and do not need to be run.
 
 <img src="assets/using-mcp-servers.png" alt="Using MCP Servers - Hub-and-spoke diagram showing a Developer CLI connected to GitHub, Filesystem, Context7, and Custom/Web Fetch servers" width="800" />
+
+*General MCP illustration showing optional integrations, not the required workshop setup.*
 
 ---
 
 ## Server Usage Examples
 
-**Pick a server to explore, or work through them in order.**
+**Use Atlassian for the workshop; leave the other servers for later.**
 
 | I want to try... | Jump to |
 |---|---|
-| GitHub repos, issues, and PRs | [GitHub Server](#github-server-built-in) |
-| Browsing project files | [Filesystem Server Usage](#filesystem-server-usage) |
-| Library documentation lookup | [Context7 Server Usage](#context7-server-usage) |
-| Custom server, Microsoft Learn MCP and web_fetch usage | [Beyond the Basics Usage](#beyond-the-basics-usage) |
+| Optional: GitHub repos, issues, and PRs | [GitHub Server](#github-server-built-in) |
+| ⭐ Jira issues and Confluence pages (workshop server) | [Atlassian Server Usage](#atlassian-server-usage) |
+| Optional: browsing project files through MCP | [Filesystem Server Usage](#filesystem-server-usage) |
+| Optional: library documentation lookup | [Context7 Server Usage](#context7-server-usage) |
+| Optional: custom server, Microsoft Learn MCP and web_fetch usage | [Beyond the Basics Usage](#beyond-the-basics-usage) |
 
 <details>
 <summary><strong>GitHub Server (Built-in)</strong> - Access repos, issues, PRs, and more</summary>
@@ -413,7 +602,7 @@ gh auth login
 
 # Verify GitHub MCP is connected
 copilot
-> /mcp show
+> /mcp list
 ```
 
 </details>
@@ -452,9 +641,50 @@ Found 1 file:
 - samples/book-app-project/tests/test_books.py
 ```
 
-> 💡 **Working on your own fork?** If you forked this course repo, you can also try write operations like creating issues and pull requests. We'll practice that in the exercises below.
+> 💡 **Optional only:** GitHub tool availability depends on your configuration and organization policy. The workshop exercises below do not require GitHub history, branches, issues, or PR tools. To inspect local history without MCP, run `git log -5 --oneline` in the terminal; that is a Git check, not an MCP test.
 
 > ⚠️ **Don't see results?** The GitHub MCP operates on the repository's remote (on github.com), not just local files. Make sure your repo has a remote: run `git remote -v` to check.
+
+</details>
+
+<details open>
+<summary><strong>Atlassian Server</strong> - ⭐ Search and read Jira issues and Confluence pages</summary>
+<a id="atlassian-server-usage"></a>
+
+### Atlassian Server
+
+Once you've [connected the Atlassian server](#atlassian-server), ask in plain language. You don't need to know **JQL (Jira Query Language)**; Copilot can write the search query for you. Replace the project/space placeholders with the approved values. The output below is fictional and illustrates the shape of a response, not what your account must contain.
+
+```bash
+copilot
+
+> Using only Atlassian search/read tools, list at most 5 open Jira issues
+> assigned to me in project PROJ, with source links. Don't change anything.
+
+Found 3 open issues assigned to you:
+- PROJ-142  Add search by year to the reading list   (In Progress)
+- PROJ-137  Improve error message for invalid input  (To Do)
+- PROJ-120  Document the import format              (To Do)
+
+> Summarize PROJ-142, including its acceptance criteria
+
+PROJ-142: Add search by year to the reading list
+Users want to find books published in a given year.
+Acceptance criteria:
+- A new menu option asks for a year
+- Matching books are listed, or a friendly "no books found" message is shown
+
+> Using Atlassian, search only Confluence space ENG for Python coding guidelines.
+> Read one matching page, cite its link, and summarize up to 3 rules.
+> If none are found, say so. Don't change anything.
+
+Found "Python Coding Guidelines" in the Engineering space:
+1. Use type hints on all public functions
+2. Write a docstring for every module and function
+3. Validate user input and show friendly error messages
+```
+
+> 💡 **Tip:** Name the actual server to help Copilot select the right tools, then inspect the tool calls to confirm. If no issues are assigned to you, search for the 5 most recently updated issues in the **same approved project**. Do not broaden the search across the organization.
 
 </details>
 
@@ -566,21 +796,72 @@ copilot
 
 ---
 
-## Multi-Server Workflows
+## Combining Atlassian and Local Code
 
-These workflows show why developers say "I never want to work without this again." Each example combines multiple MCP servers in a single session.
+The workshop uses one Atlassian connection for two products, plus Copilot's built-in local-file access. Multiple MCP servers are not necessary.
 
 <img src="assets/issue-to-pr-workflow.png" alt="Issue to PR Workflow using MCP - Shows the complete flow from getting a GitHub issue through creating a pull request" width="800"/>
 
-*Complete MCP workflow: GitHub MCP retrieves repo data, Filesystem MCP finds code, Context7 MCP provides best practices, and Copilot handles analysis*
+*Optional issue-to-PR illustration. The workshop stops at a read-only plan; it does not create issues, comments, or PRs.*
 
-Each example below is self-contained. **Pick one that interests you, or read them all.**
+Follow **Jira-to-Code Plan**. The other workflows are optional reading, outside the workshop's required route.
 
 | I want to see... | Jump to |
 |---|---|
-| Multiple servers working together | [Multi-Server Exploration](#multi-server-exploration) |
-| Going from issue to PR in one session | [Issue-to-PR Workflow](#issue-to-pr-workflow) |
-| A quick project health check | [Health Dashboard](#health-dashboard) |
+| ⭐ A Jira issue turned into a code plan (read-only, workshop workflow) | [Jira-to-Code Plan](#jira-to-code-plan) |
+| Optional: multiple servers working together | [Multi-Server Exploration](#multi-server-exploration) |
+| Optional: going from issue to PR in one session | [Issue-to-PR Workflow](#issue-to-pr-workflow) |
+| Optional: a quick project health check | [Health Dashboard](#health-dashboard) |
+
+<details open>
+<summary><strong>Jira-to-Code Plan (Read-Only)</strong> - ⭐ Combine Jira, Confluence, and the book app in one session</summary>
+<a id="jira-to-code-plan"></a>
+
+#### From Jira Issue to Implementation Plan
+
+This workflow only reads from Jira, Confluence, and the local files. Copilot displays the plan in your terminal; nothing is posted back to Atlassian. Replace `PROJ-142` and `ENG` with the supplied issue and space. Treat the example response as fictional.
+
+```bash
+copilot
+
+# Step 1: Read the requirement from Jira
+> Using only Atlassian search/read tools, summarize Jira issue PROJ-142
+> and its acceptance criteria, with a source link. Report missing criteria
+> rather than inventing them. Don't change anything.
+
+PROJ-142: Add search by year to the reading list
+Acceptance criteria:
+- A new menu option asks for a year
+- Matching books are listed, or a friendly "no books found" message is shown
+
+# Step 2: Find the team's rules in Confluence
+> Using Atlassian, search Confluence space ENG for our Python coding
+> guidelines. Read one matching page and list the applicable rules with
+> a source link. Say if none apply. Don't change anything.
+
+Relevant rules from "Python Coding Guidelines":
+- Use type hints on all public functions
+- Validate user input and show friendly error messages
+- Add a unit test for every new function
+
+# Step 3: Connect it to the code
+> @samples/book-app-project/books.py @samples/book-app-project/book_app.py
+> Create a step-by-step implementation plan for PROJ-142 that follows
+> these guidelines. Separate source requirements from assumptions.
+> If the issue isn't about this app, label the plan as a training analogy.
+> Don't change files or write to Jira or Confluence.
+
+Implementation plan:
+1. books.py: add find_by_year(year: int) -> list[Book] to BookCollection
+2. book_app.py: add a "Search by year" menu option that validates the year
+3. tests/test_books.py: add tests for a match and for no match
+```
+
+**The result**: Requirement → team rules → code plan, all in one terminal session without changing anything in Jira or Confluence.
+
+> 💡 **Want to try this with your own Jira issue?** That's exactly what the [Assignment](#-assignment) asks you to do.
+
+</details>
 
 <details>
 <summary><strong>Multi-Server Exploration</strong> - Combine filesystem, GitHub, and Context7 in one session</summary>
@@ -648,7 +929,7 @@ Suggestions:
 
 This works best on your own fork or repository where you have write access:
 
-> 💡 **Don't worry if you can't try this right now.** If you're on a read-only clone, you'll practice this in the assignment. For now, just read through to understand the flow.
+> 💡 **Optional reference only.** This write-enabled workflow is not part of the customer workshop or its assignment. Do not run it during the read-only exercises.
 
 ```bash
 copilot
@@ -730,136 +1011,166 @@ Recommendations:
 
 ## ▶️ Try It Yourself
 
-Now it's your turn! Complete these exercises to practice using MCP servers with the book app project.
+Complete all five exercises in **one Copilot conversation**, launched from the course repository root. Finish [Atlassian setup](#atlassian-server) first. Use only the approved Jira project and Confluence space, replace the example identifiers, and keep normal tool approvals enabled.
 
 ### Exercise 1: Check Your MCP Status
 
-Start by seeing what MCP servers are available:
+Inside Copilot, verify the connection and tools:
 
-```bash
-copilot
-
-> /mcp show
+```text
+/mcp list
+/mcp get atlassian
 ```
 
-You should see the GitHub server listed as enabled. If not, run `/login` to authenticate.
+**Expected result:** your Atlassian server is connected, the reviewed Jira/Confluence read tools are exposed, and both setup Step 4 reads succeeded. GitHub, filesystem, and Context7 are **not required**. If not, return to setup rather than proceeding on a guessed answer.
 
 ---
 
-### Exercise 2: Explore the Book App with Filesystem MCP
+### Exercise 2: Find Your Jira Work
 
-If you've configured the filesystem server, use it to explore the book app:
+Search within the approved Jira project:
 
-```bash
-copilot
-
-> How many Python files are in samples/book-app-project/?
-> What functions are defined in each file?
+```text
+Using only the atlassian MCP search/read tools, list at most 5 open Jira
+issues assigned to me in project PROJ, sorted by priority.
+Show key, summary, status, and source link. Don't change anything.
 ```
 
-**Expected result**: Copilot lists `book_app.py`, `books.py`, and `utils.py` with their functions.
+**Expected result:** a bounded search tool call and issue keys, summaries, and statuses matching Jira in your browser. An empty result is valid, not proof of failure.
 
-> 💡 **Don't have filesystem MCP configured yet?** Create the config file from the [Complete Configuration](#complete-configuration-file) section above. MCP configuration changes take effect between turns.
+> 💡 **No issues assigned to you?** Ask for at most 5 recently updated issues in the same project instead. If it is empty, use the approved issue from setup for later exercises and record the empty search.
 
 ---
 
-### Exercise 3: Query Repository History with GitHub MCP
+### Exercise 3: Look Up a Confluence Page
 
-Use the built-in GitHub MCP to explore this course repository:
+Replace `ENG` and the quoted search phrase with the supplied space and known topic:
 
-```bash
-copilot
-
-> List the last 5 commits in this repository
-
-> What branches exist in this repository?
+```text
+Using only the atlassian MCP search/read tools, search Confluence space
+ENG for "coding guidelines". Return at most 3 page titles with their
+space and source links. Read the most relevant page and summarize
+what it says about testing. Say if testing isn't covered. Don't change anything.
 ```
 
-**Expected result**: Copilot shows recent commit messages and branch names from the GitHub remote.
+**Expected result:** both a Confluence search and a page read are visible in the tool calls. Check the summary against the actual page, not just a search excerpt.
 
-> ⚠️ **In a Codespace?** This works automatically. Authentication is inherited. If you're on a local clone, make sure `gh auth status` shows you're logged in.
+> 💡 **Nothing found?** Try the known page title within the same space, or read the supplied page URL/ID directly. Record a failed search separately even if a direct read succeeds. Do not invent guidelines.
 
 ---
 
-### Exercise 4: Combine Multiple MCP Servers
+### Exercise 4: Combine Jira and Confluence Evidence
 
-Now combine filesystem and GitHub MCP in a single session:
+Use the issue from Exercise 2 or setup and the page read in Exercise 3:
 
-```bash
-copilot
-
-> Read samples/book-app-project/data.json and tell me what books are
-> in the collection. Then check the recent commits to see when this
-> file was last modified.
+```text
+Using only Atlassian search/read tools, read Jira issue PROJ-142 and
+compare its stated requirements with the Confluence page we just read.
+Show a table of requirement, relevant page guidance, and source links.
+Call out missing acceptance criteria, conflicts, or no relevant guidance.
+Separate facts from your suggestions. Don't change anything.
 ```
 
-**Expected result**: Copilot reads the JSON file (filesystem MCP), lists the 5 books including "The Hobbit", "1984", "Dune", "To Kill a Mockingbird", and "Mysterious Book", then queries GitHub for commit history.
+**Expected result:** evidence from **both** products with traceable links. "No relevant guidance" is an acceptable finding; a connection between unrelated documents must not be invented. No GitHub tools are involved.
 
-**Self-Check**: You understand MCP when you can explain why "Check my repo's commit history" is better than manually running `git log` and pasting the output into your prompt.
+---
+
+### Exercise 5: Combine Atlassian with the Book App
+
+Bring the verified external context together with local code:
+
+```text
+Using the Jira requirement and Confluence guidance we just read, inspect
+@samples/book-app-project/books.py and @samples/book-app-project/book_app.py.
+Propose up to 3 applicable improvements and how each could be tested.
+Cite the source links and local file locations. If the issue is unrelated,
+label any book-app example as a training analogy, not a customer requirement.
+Say when no guideline applies. Don't change files or write to any service.
+```
+
+**Expected result:** an evidence-based plan displayed in chat, with no local or remote edits. `@` references or built-in file tools supply the code; no filesystem MCP is needed.
+
+**Self-Check:** explain what came from Jira, Confluence, local files, and Copilot's reasoning. Which tool call proves each external source was actually read?
+
+### Record Obstacles as You Go
+
+Keep a short log in your approved workshop notes, without tokens, issue/page bodies, or sensitive URLs:
+
+| Step | Expected outcome | Actual result / sanitized error | Status | Recovery and time |
+|---|---|---|---|---|
+| Setup: Jira read | Known issue matches browser | | Pass / Blocked | |
+| Setup: Confluence read | Known page matches browser | | Pass / Blocked | |
+| Exercises 1–5 (one row each) | Outcome described above | | Pass / Partial / Blocked | |
+
+Record the first obstacle before applying a fix. A facilitator-assisted workaround is not an unaided pass.
 
 ---
 
 ## 📝 Assignment
 
-### Main Challenge: Book App MCP Exploration
+### Main Challenge: From Jira Issue to Book App Plan (Read-Only)
 
-Practice using MCP servers together on the book app project. Complete these steps in a single Copilot session:
+Complete these steps in a single Copilot session. Read-only applies to both Atlassian and the local code.
 
-1. **Verify MCP is working**: Run `/mcp show` and confirm at least the GitHub server is enabled
-2. **Set up filesystem MCP** (if not already done): Create `~/.copilot/mcp-config.json` with the filesystem server configuration
-3. **Explore the code**: Ask Copilot to use the filesystem server to:
-   - List all functions in `samples/book-app-project/books.py`
-   - Check which functions in `samples/book-app-project/utils.py` are missing type hints
-   - Read `samples/book-app-project/data.json` and identify any data quality issues (hint: look at the last entry)
-4. **Check repository activity**: Ask Copilot to use GitHub MCP to:
-   - List recent commits that touched files in `samples/book-app-project/`
-   - Check if there are any open issues or pull requests
-5. **Combine servers**: In a single prompt, ask Copilot to:
-   - Read the test file at `samples/book-app-project/tests/test_books.py`
-   - Compare the tested functions against all functions in `books.py`
-   - Summarize what test coverage is missing
+1. **Verify access:** check `/mcp list` and `/mcp get atlassian`; complete both setup reads.
+2. **Pick a Jira issue:** use the approved project and a bounded search, or the supplied issue if the search is empty.
+3. **Understand the issue:** read its description and stated acceptance criteria, cite the issue link, and identify missing information. Comments are optional only if the approved read tools expose them.
+4. **Find team context:** search within the approved Confluence space, read one relevant page, and summarize applicable guidance with a source link.
+5. **Map it to the book app:** share `@samples/book-app-project/books.py` and `@samples/book-app-project/book_app.py`. Ask for a plan and proposed tests, not changes. Label any adaptation of an unrelated issue as a hypothetical training example.
+6. **Draft an update in chat only:** ask for a short Jira-style comment summarizing the plan and open questions. Explicitly say **"Display the draft here only. Do not post it or save/change any files."**
 
-**Success criteria**: You can seamlessly combine filesystem and GitHub MCP data in a single Copilot session, and you can explain what each MCP server contributed to the response.
+**Success criteria:** real Jira and Confluence reads are visible in the tool history, summaries match the sources, and the plan separates evidence from assumptions. No issue, page, comment, PR, or code file is created or changed. Record unresolved blockers rather than marking the integration as passed.
 
 <details>
 <summary>💡 Hints (click to expand)</summary>
 
 **Step 1: Verify MCP**
+```text
+/mcp list
+/mcp get atlassian
+```
+
+Use your actual server name. GitHub, filesystem, and Context7 are optional and are not part of this check.
+
+**Step 2: Finding an issue**
+
 ```bash
-copilot
-> /mcp show
-# Should show "github" as enabled
-# If not, run: /login
+> Using Atlassian, list 5 open issues in project PROJ
 ```
 
-**Step 2: Create the config file**
+Replace `PROJ` with the approved project key supplied during setup. Ask the facilitator if it is missing rather than searching all projects.
 
-Use the JSON from the [Complete Configuration](#complete-configuration-file) section above and save it as `~/.copilot/mcp-config.json`.
+**Step 3: Getting the full picture**
 
-**Step 3: Data quality issue to look for**
-
-The last book in `data.json` is:
-```json
-{
-  "title": "Mysterious Book",
-  "author": "",
-  "year": 0,
-  "read": false
-}
+```bash
+> Read PROJ-142 with Atlassian, summarize its stated acceptance criteria,
+> and cite the issue link. Report missing details; don't invent them.
+> Don't change anything.
 ```
-An empty author and year of 0. That's the data quality issue!
 
-**Step 5: Test coverage comparison**
+**Step 5: Asking for a plan without changes**
 
-The tests in `test_books.py` cover: `add_book`, `mark_as_read`, `remove_book`, `get_unread_books`, and `find_book_by_title`. Functions like `load_books`, `save_books`, and `list_books` don't have direct tests. The CLI functions in `book_app.py` and helpers in `utils.py` have no tests at all.
+End your prompt with "Don't change files or write to any service." Review tool requests and reject writes; wording alone is not a permission boundary. You can also use [plan mode](../01-setup-and-first-steps/README.md#mode-2-plan-mode) to structure the plan.
 
-**If MCP isn't working:** MCP configuration changes now take effect between turns automatically. If you've just added a new server and Copilot doesn't see it yet, type your next message and the server should be available.
+**Step 6: Keeping it read-only**
+
+The reviewed Atlassian allowlist excludes comment creation. If Copilot proposes posting the draft through another tool, shell command, or browser, choose **No**. Keep the draft in the conversation.
+
+**If MCP isn't working:** run `/mcp reload`, inspect `/mcp list` and `/mcp get atlassian`, and follow the troubleshooting below. Use `/mcp auth atlassian` only for an OAuth connection.
 
 </details>
 
+<a id="blocked-access-fallback"></a>
+
+### If Access Is Blocked
+
+Do not install a different server, broaden permissions, disable TLS checks, or bypass company policy. Record the blocked product, step, sanitized error, CLI version, and configuration source. Ask the facilitator to check the existing connection and account access.
+
+To continue the **reasoning practice only**, use facilitator-approved, sanitized Jira and Confluence excerpts supplied directly in the conversation. Label the result **"manual-context fallback — Atlassian MCP not verified."** This is not a pass for setup or the MCP exercises; repeat them using live tool calls after access is restored.
+
 ### Bonus Challenge: Build a Custom MCP Server
 
-Ready to go deeper? Follow the [Custom MCP Server Guide](mcp-custom-server.md) to build your own MCP server in Python that connects to any API.
+Optional after the workshop: follow the [Custom MCP Server Guide](mcp-custom-server.md) to build your own MCP server in Python. It is not required for the Atlassian exercises.
 
 ---
 
@@ -870,44 +1181,35 @@ Ready to go deeper? Follow the [Custom MCP Server Guide](mcp-custom-server.md) t
 
 | Mistake | What Happens | Fix |
 |---------|--------------|-----|
-| Not knowing GitHub MCP is built-in | Trying to install/configure it manually | GitHub MCP is included by default. Just try: "List the recent commits in this repo" |
-| Looking for config in wrong location | Can't find or edit MCP settings | User-level config is in `~/.copilot/mcp-config.json`, project-level is `.mcp.json` in the project root |
-| Invalid JSON in config file | MCP servers fail to load | Use `/mcp show` to check configuration; validate JSON syntax |
-| Forgetting to authenticate MCP servers | "Authentication failed" errors | Some MCPs need separate auth. Check each server's requirements |
+| Assuming VS Code setup is automatically available to CLI | Server is missing | Locate its source and follow setup Step 2; keep the VS Code file intact |
+| Copying the `"servers"` container unchanged | CLI loads no server entries from it | Merge the selected entry under `"mcpServers"` |
+| Replacing the whole configuration | Other servers disappear | Merge only the missing entry; preserve existing settings |
+| Copying `${input:...}`, `${env:...}`, or `envFile` unchanged | Missing credentials or invalid values | Follow the conversion table and supply approved variables on the CLI host |
+| Using the Rovo allowlist for a different provider | Required tools are missing | Use the installed provider's exact read-tool names, never `["*"]` as a workaround |
+| Setting `READ_ONLY_MODE` only outside a Docker container | Server process does not receive it | Pass it to the container before the image argument; also keep the CLI tool allowlist |
+| Using the laptop setup inside a container or Codespace | Commands, paths, or credentials are unavailable | Preflight the actual execution environment with the facilitator |
+| Treating an empty result as an access failure | Unnecessary troubleshooting | Compare with the browser and try the supplied issue/page in the same approved scope |
+| Treating saved configuration as proof | Exercises fail later | Verify actual search and read tool calls for both products |
 
 ### Troubleshooting
 
-**"MCP server not found"** - Check that:
-1. The npm package exists: `npm view @modelcontextprotocol/server-github`
-2. Your configuration is valid JSON
-3. The server name matches your config
+**Server missing or wrong settings loaded:** use `copilot mcp list` outside chat to identify its source. Check `"mcpServers"`, the actual server name, and whether another configuration defines that name. Workspace files load only after folder trust. Reload inside chat with `/mcp reload`, then inspect `/mcp list` and `/mcp get atlassian`.
 
-Use `/mcp show` to see the current configuration.
+**Local server failed to start:** compare the executable, pinned package/image, arguments, working directory, and variables with the working VS Code setup on the same host. Review the error in the server details. Do not download a different package or bypass a package policy as a workaround.
 
-**"GitHub authentication failed"** - The built-in GitHub MCP uses your `/login` credentials. Try:
+**Connected but tools missing:** inspect the installed provider's tool names and account access. Rovo v2 may discover deferred read tools through `discover` and `executeRead`; community servers use different names. If a needed capability is absent, record it and have the facilitator review the read-only configuration.
 
-```bash
-copilot
-> /login
-```
+**OAuth sign-in expired:** for an OAuth connection, run `/mcp auth atlassian` inside Copilot and complete the approved browser flow. GitHub `/login` does not authenticate you to Atlassian. Token-based connections need their own configured credentials instead.
 
-This will re-authenticate you with GitHub. If issues persist, check that your GitHub account has the necessary permissions for the repository you're accessing.
+**403, policy block, or access denied:** ask the facilitator or administrator to check the existing server's client authorization, Jira/Confluence permissions, and network policy. For Rovo, confirm enabled permission groups include the required Jira and Confluence search/read operations. For CLI, confirm the existing endpoint is allowed by the organization's MCP policy. Do not bypass restrictions.
 
-**"MCP server failed to start"** - Check the server logs:
-```bash
-# Run the server command manually to see errors
-npx -y @modelcontextprotocol/server-github
-```
+**One product works but the other does not:** check both product permissions and, for a local community server, both sets of connection/authentication variables. A successful Jira read alone is not a successful Jira-and-Confluence setup.
 
-**MCP tools not available** - Make sure the server is enabled:
-```bash
-copilot
+**No results:** compare the same search in the browser, then try the known issue or page directly. Use the supplied project/space instead of broadening to unrelated customer content.
 
-> /mcp show
-# Check if server is listed and enabled
-```
+**Copilot proposes a write:** decline it, including shell, browser, or API alternatives. The exercise requires a draft in chat, not a posted comment. Return to the read-tool check if write tools are exposed.
 
-If a server is disabled, see the [additional `/mcp` commands](#-additional-mcp-commands) below for how to re-enable it.
+If the blocker remains, follow the [manual-context fallback](#blocked-access-fallback) and record the MCP route as blocked.
 
 </details>
 
@@ -925,8 +1227,9 @@ These work when you're already inside `copilot`:
 
 | Command | What It Does |
 |---------|--------------|
-| `/mcp show` | Show all configured MCP servers and their status |
-| `/mcp list` | Show currently attached MCP servers and their status; can be run while Copilot is working |
+| `/mcp list` | Show live MCP connection status |
+| `/mcp get <server-name>` | Inspect server details and tools |
+| `/mcp reload` | Reread configuration and restart servers |
 | `/mcp add` | Interactive setup for adding a new server |
 | `/mcp edit <server-name>` | Edit an existing server configuration |
 | `/mcp enable <server-name>` | Enable a disabled server (persists across sessions) |
@@ -942,16 +1245,16 @@ You can also manage MCP servers directly from your terminal without starting a c
 # List all configured MCP servers
 copilot mcp list
 
-# Enable a server
-copilot mcp enable filesystem
+# Inspect saved configuration (not a live connection test)
+copilot mcp get atlassian
 
-# Disable a server
-copilot mcp disable context7
+# Enable your server if disabled
+copilot mcp enable atlassian
 ```
 
 > 💡 **When to use which?** Use `/mcp` slash commands when you're already in a chat session. Use `copilot mcp` from the terminal when you want to quickly check or change your server settings before starting a session.
 
-For most of this course, `/mcp show` is all you need. The other commands become useful as you manage more servers over time.
+Commands here follow Copilot CLI `1.0.117-2`. If your installed version differs, check `/mcp` help or `copilot mcp --help`. Use the manual configuration path above if a terminal subcommand is unavailable, or update through your organization's approved process.
 
 </details>
 
@@ -961,14 +1264,26 @@ For most of this course, `/mcp show` is all you need. The other commands become 
 
 ## 🔑 Key Takeaways
 
-1. **MCP** connects Copilot to external services (GitHub, filesystem, documentation)
-2. **GitHub MCP is built-in** - no configuration needed, just `/login`
-3. **Filesystem and Context7** are configured via `~/.copilot/mcp-config.json`
-4. **Multi-server workflows** combine data from multiple sources in a single session
-5. **Manage servers two ways**: use `/mcp` slash commands inside chat, or `copilot mcp` from the terminal
-6. **Custom servers** let you connect any API (optional, covered in the appendix guide)
+1. **MCP** connects Copilot to external services (GitHub, Jira, Confluence, documentation)
+2. **Reuse the existing server**: preserve the customer's provider, endpoint/command, and authentication
+3. **VS Code-only configuration needs conversion**: merge its entry under `"mcpServers"` and resolve editor-managed inputs on the CLI host
+4. **Least privilege**: expose only verified read tools and reject writes through any other route
+5. **One connection, two products**: combine Jira and Confluence with local `@` code context; no filesystem or Context7 installation is required
+6. **Manage servers two ways**: use `/mcp` slash commands inside chat, or `copilot mcp` from the terminal
+7. **Custom servers** let you connect any API (optional, covered in the appendix guide)
 
 > 📋 **Quick Reference**: See the [GitHub Copilot CLI command reference](https://docs.github.com/en/copilot/reference/cli-command-reference) for a complete list of commands and shortcuts.
+
+### Configuration References
+
+Use the reference for your actual provider; tool catalogs and organization policies can change.
+
+- [Copilot CLI: add MCP servers](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers)
+- [VS Code: portable configuration, input variables, and authentication](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
+- [Atlassian Rovo: connection and authentication](https://developer.atlassian.com/cloud/rovo-mcp/guides/getting-started/)
+- [Atlassian Rovo: supported tools and permission groups](https://developer.atlassian.com/cloud/rovo-mcp/guides/supported-tools/)
+- [Community mcp-atlassian: configuration and read-only mode](https://mcp-atlassian.soomiles.com/docs/configuration)
+- [Community mcp-atlassian: tool names](https://mcp-atlassian.soomiles.com/docs/tools-reference)
 
 ---
 

@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "atlassian": {
+      "type": "http",
+      "url": "https://mcp.atlassian.com/v2/mcp",
+      "tools": [
+        "atlassianUserInfo",
+        "getAccessibleAtlassianResources",
+        "discover",
+        "executeRead",
+        "getJiraIssue",
+        "listJiraIssueComments",
+        "searchJiraIssuesUsingJql",
+        "getConfluenceContent",
+        "searchConfluence"
+      ]
+    }
+  }
+}

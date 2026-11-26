@@ -62,6 +62,12 @@ A pattern using wildcards to match file paths (e.g., `*.py` matches all Python f
 
 ## J
 
+### JQL
+
+Jira Query Language. The search language Jira uses to find issues (e.g., `project = PROJ AND assignee = currentUser()`). When the Atlassian MCP server is connected, Copilot can write JQL for you from a plain-language request.
+
+---
+
 ### JWT
 
 JSON Web Token. A secure way to transmit authentication information between systems.
@@ -91,6 +97,12 @@ A Node.js tool that runs npm packages without installing them globally. Used in 
 ---
 
 ## O
+
+### OAuth
+
+An open standard that lets an app access your account on another service without seeing your password. You sign in on the service's own page and approve access. Remote MCP servers such as the Atlassian MCP server use OAuth; in Copilot CLI, `/mcp auth <server-name>` starts the sign-in.
+
+---
 
 ### OWASP
 
